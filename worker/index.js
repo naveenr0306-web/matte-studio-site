@@ -61,9 +61,9 @@ export default {
     if (pathname === '/api/build') return handleBuild(request, env);
     if (pathname === '/api/score') return handleScore(request, env);
     if (pathname === '/api/notify') return handleNotify(request, env);
-    // Coming-soon page at the root. Add ?preview to see the full site.
+    // Coming-soon page (Frame Chase) at the root; Build the studio stays at /soon. Add ?preview to see the full site.
     if ((pathname === '/' || pathname === '/index.html') && !url.searchParams.has('preview')) {
-      return env.ASSETS.fetch(new Request(new URL('/soon', url), request));
+      return env.ASSETS.fetch(new Request(new URL('/game', url), request));
     }
     const form = forms[pathname];
     if (form) {
