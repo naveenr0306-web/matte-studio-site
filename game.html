@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Matte Studio — Frame Chase</title>
+  <meta name="description" content="Matte Studio is opening soon. Play Frame Chase while you wait: frame every shot, don't cut the take." />
+  <meta property="og:title" content="Frame Chase by Matte Studio" />
+  <meta property="og:description" content="Matte Studio is opening soon. Frame every shot, don't cut the take. Beat the studio's best." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050506" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <script type="module" src="./src/game.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!--LOGO_SYMBOL-->
+  </svg>
+
+  <header class="top">
+    <a class="s-logo" href="./" aria-label="Matte Studio"><svg viewBox="0 0 133 18" width="120" height="16"><use href="#wordmark"/></svg></a>
+    <span class="pill"><i class="dot"></i>Opening soon</span>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">Opening soon</p>
+      <h1>The studio's almost ready. <em>Play while you wait.</em></h1>
+      <p class="lede">Frame Chase: steer the take into every shot. Each one makes the line longer and the pace faster. Hit a wall or your own line, and that's a cut.</p>
+    </section>
+
+    <section class="stage-card game-card" aria-label="Frame Chase game">
+      <div class="hud">
+        <div><p class="label">Shots</p><p class="hud__n" id="score">0</p></div>
+        <div><p class="label">Your best</p><p class="hud__n" id="best">0</p></div>
+        <div><p class="label">Studio record</p><p class="hud__n hud__rec" id="record">0</p></div>
+      </div>
+
+      <div class="board" id="board">
+        <canvas id="cv" width="600" height="600" aria-label="Game board"></canvas>
+        <div class="overlay" id="overlay">
+          <p class="ov__eyebrow" id="ovEyebrow">Frame Chase</p>
+          <p class="ov__title" id="ovTitle">Frame every shot.<br/><em>Don't cut the take.</em></p>
+          <p class="ov__sub" id="ovSub">Arrow keys or WASD on desktop. Swipe or use the pad on your phone.</p>
+          <button class="ov__btn" id="start" type="button">Roll camera</button>
+        </div>
+        <div class="rec" id="rec" hidden><i></i>REC</div>
+      </div>
+
+      <div class="pad" aria-label="Direction pad">
+        <button type="button" data-dir="up" aria-label="Up">↑</button>
+        <button type="button" data-dir="left" aria-label="Left">←</button>
+        <button type="button" data-dir="down" aria-label="Down">↓</button>
+        <button type="button" data-dir="right" aria-label="Right">→</button>
+      </div>
+      <p class="hint"><span class="desk-only"><span class="key">Space</span> to pause. </span>Each frame is worth 1. An <span class="gold">orange viral shot</span> shows up now and then, worth 5. Catch it before it fades.</p>
+    </section>
+
+    <section class="invite" id="invite">
+      <div>
+        <h2>Get your <em>launch invite</em></h2>
+        <p>We'll email you once, on opening day. Top scorers get first slots for the free reel review.</p>
+      </div>
+      <form id="notify" novalidate>
+        <label class="sr" for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@brand.com" autocomplete="email" required />
+        <button type="submit">Notify me</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Matte Studio · AI-powered content, human taste</p>
+    <p><a href="https://instagram.com/" id="ig" rel="noopener">Instagram</a></p>
+  </footer>
+  <div class="s-toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

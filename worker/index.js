@@ -32,6 +32,18 @@ async function handleBuild(request, env) {
   return json({ total, crew });
 }
 
+async function handleScore(request, env) {
+  if (!env.BUILD) return json({ best: 0 });
+  let best = await num(env, 'best');
+  if (request.method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch {}
+    const s = parseInt(body.score, 10) || 0;
+    if (s > best && s <= 400) { best = s; await env.BUILD.put('best', String(best)); }
+  }
+  return json({ best });
+}
+
 async function handleNotify(request, env) {
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
   let body = {};
@@ -47,6 +59,7 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     if (pathname === '/api/build') return handleBuild(request, env);
+    if (pathname === '/api/score') return handleScore(request, env);
     if (pathname === '/api/notify') return handleNotify(request, env);
     // Coming-soon page at the root. Add ?preview to see the full site.
     if ((pathname === '/' || pathname === '/index.html') && !url.searchParams.has('preview')) {
