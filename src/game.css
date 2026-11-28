@@ -32,3 +32,9 @@
   .desk-only { display: none; }
 }
 .rec[hidden] { display: none; }
+
+.hero-serif { max-width: none; }
+.hero-serif span { display: block; font-size: clamp(18px, 2.4vw, 26px); font-weight: 500; letter-spacing: -.02em; color: var(--t2); margin-bottom: 10px; }
+.hero-serif em { display: block; font-size: clamp(40px, 11vw, 120px); line-height: .95; letter-spacing: -.02em; }
+.two-line em { display: block; font-size: 1.25em; line-height: 1.05; }
+.hero-serif + .lede { margin-top: 28px; }
