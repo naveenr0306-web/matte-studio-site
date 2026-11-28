@@ -3,7 +3,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
-import './soon.css';
+import './coming-soon.css';
 import './game.css';
 import { CONFIG } from './config.js';
 
