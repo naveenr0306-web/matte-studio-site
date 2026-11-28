@@ -36,7 +36,24 @@ async function handleNotify(request, env) {
   try { body = await request.json(); } catch {}
   const email = String(body.email || '').trim().toLowerCase().slice(0, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Invalid email' }, 400);
-  if (env.BUILD) await env.BUILD.put('email:' + email, JSON.stringify({ at: new Date().toISOString(), taps: body.taps | 0 }));
+  const isNew = env.BUILD ? !(await env.BUILD.get('email:' + email)) : true;
+  if (env.BUILD) await env.BUILD.put('email:' + email, JSON.stringify({ at: new Date().toISOString(), best: body.taps | 0 }));
+  // Email the owner about each new signup. Saving the signup never depends on this.
+  if (isNew && env.RESEND_API_KEY && env.TO_EMAIL && env.FROM_EMAIL) {
+    const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: env.FROM_EMAIL, to: env.TO_EMAIL, reply_to: email,
+          subject: `New launch invite signup: ${email}`,
+          html: `<div style="font:15px/1.5 system-ui"><p><b>${esc(email)}</b> signed up for the Matte Studio launch invite.</p><p style="color:#666">Frame Chase best score: ${body.taps | 0}<br/>Time: ${new Date().toUTCString()}</p></div>`,
+        }),
+      });
+      if (!r.ok) console.log('resend failed', r.status, await r.text());
+    } catch (e) { console.log('resend error', e); }
+  }
   return json({ ok: true });
 }
 
