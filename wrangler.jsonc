@@ -8,7 +8,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/", "/index.html"]
   },
+  "kv_namespaces": [{ "binding": "BUILD", "id": "e1cf769b624846e5b02ef4db098687dd" }],
   "observability": { "enabled": true }
 }
