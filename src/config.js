@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 export const CONFIG = {
   // Contact email shown in the footer and used as a fallback if a form fails.
-  email: 'hello@matte.studio',
+  email: 'hello@mattestudio.co',
 
   // Booking link (Cal.com or Calendly). Leave empty to use the built-in
   // "Book a free call" form instead.
