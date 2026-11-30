@@ -78,7 +78,7 @@ h1 em { display: block; }
 .invite h2 { font-weight: 500; font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -.03em; line-height: 1.1; }
 .invite p { color: var(--t3); margin-top: 8px; }
 form { display: flex; flex-wrap: wrap; gap: 10px; }
-input { flex: 1 1 200px; min-width: 0; height: 48px; padding: 0 16px; background: var(--ink); border: 1px solid var(--border-strong); border-radius: 10px; outline: none; }
+input { flex: 1 1 200px; min-width: 0; height: 48px; padding: 0 16px; background: var(--ink); border: 1px solid var(--border-strong); border-radius: 10px; outline: none; font-size: 16px; }
 input:focus { border-color: var(--flare); }
 form button { height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--t1); color: var(--ink); font-weight: 600; cursor: pointer; }
 form button:disabled { opacity: .6; }

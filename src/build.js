@@ -396,7 +396,7 @@ window.addEventListener('keydown', (e) => {
 const pop = $('pop');
 $('inviteBtn').addEventListener('click', () => {
   pop.hidden = !pop.hidden;
-  if (!pop.hidden) { $('ok').hidden = true; $('notify').hidden = false; $('msg').textContent = ''; $('email').focus(); }
+  if (!pop.hidden) { $('ok').hidden = true; $('notify').hidden = false; $('msg').textContent = ''; if (matchMedia('(hover: hover)').matches) $('email').focus(); }
 });
 document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('#inviteBtn')) pop.hidden = true; });
 $('okClose').addEventListener('click', () => { pop.hidden = true; });

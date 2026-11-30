@@ -95,7 +95,7 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-s
 .pop__t { font-size: 17px; font-weight: 500; letter-spacing: -.02em; margin-bottom: 12px; }
 .pop__t em { font-size: 1.12em; }
 .pop__row { display: flex; gap: 8px; }
-.pop input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--ink); outline: none; }
+.pop input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--ink); outline: none; font-size: 16px; }
 .pop input:focus { border-color: var(--t3); }
 .pop button { height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ember); color: #fff; font-weight: 600; cursor: pointer; }
 .msg { font-size: 13px; color: var(--t3); margin-top: 8px; min-height: 1.2em; }
