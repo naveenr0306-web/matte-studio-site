@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Matte Studio — Website under construction</title>
+  <meta name="description" content="Matte Studio's website is under construction. Explore the build, section by section, and get a launch invite." />
+  <meta property="og:title" content="Matte Studio — Website under construction" />
+  <meta property="og:description" content="AI-powered content, human taste. The new site is being built. Take a look around the site plan." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050506" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <script type="module" src="./src/build.js"></script>
+</head>
+<body class="bp">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!--LOGO_SYMBOL-->
+  </svg>
+
+  <main class="card" id="card">
+    <!-- isometric scene -->
+    <svg class="scene" id="scene" role="img" aria-label="An isometric site plan of the Matte Studio website, built section by section">
+      <defs>
+        <pattern id="isoGrid" width="69.28" height="40" patternUnits="userSpaceOnUse">
+          <path d="M0 20L34.64 0L69.28 20L34.64 40Z" fill="none" stroke="#17181B" stroke-width="1"/>
+        </pattern>
+        <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+          <stop offset="55%" stop-color="#08090A" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#08090A" stop-opacity=".95"/>
+        </radialGradient>
+      </defs>
+      <rect class="grid" width="100%" height="100%" fill="url(#isoGrid)"/>
+      <g id="world"></g>
+      <rect width="100%" height="100%" fill="url(#vignette)" pointer-events="none"/>
+      <g id="chips"></g>
+    </svg>
+
+    <!-- top left -->
+    <header class="hud hud--tl">
+      <a class="brand" href="./" aria-label="Matte Studio"><svg viewBox="0 0 133 18" width="112" height="15"><use href="#wordmark"/></svg></a>
+      <h1 class="title">Website<br/><em>under construction.</em></h1>
+      <p class="meta"><span id="metaSections">5 sections</span><br/><span id="metaBuilt">0% built</span></p>
+    </header>
+
+    <!-- top right: view controls -->
+    <div class="hud hud--tr">
+      <div class="tools" role="toolbar" aria-label="View">
+        <button type="button" class="tool is-on" data-view="solid" aria-pressed="true" title="Solid view"><svg viewBox="0 0 20 20"><path d="M10 2l7 4v8l-7 4-7-4V6z"/><path d="M3 6l7 4 7-4M10 10v8"/></svg></button>
+        <button type="button" class="tool" data-view="wire" aria-pressed="false" title="Wireframe view"><svg viewBox="0 0 20 20"><path d="M10 2l7 4v8l-7 4-7-4V6z" stroke-dasharray="2 2"/><path d="M3 6l7 4 7-4M10 10v8" stroke-dasharray="2 2"/></svg></button>
+        <button type="button" class="tool" data-view="explode" aria-pressed="false" title="Explode the floors"><svg viewBox="0 0 20 20"><path d="M4 4h12M4 10h12M4 16h12"/><path d="M10 1v2M10 7v1M10 12v1M10 17v2" opacity=".5"/></svg></button>
+      </div>
+    </div>
+
+    <!-- selected section panel -->
+    <aside class="panel" id="panel" aria-live="polite">
+      <p class="label"><span id="pIdx">01</span> · <span id="pStatus">In progress</span></p>
+      <p class="pName" id="pName">Hero</p>
+      <p class="pDesc" id="pDesc"></p>
+      <div class="pBar"><i id="pBar"></i></div>
+      <div class="pRow">
+        <span class="mono" id="pFloors">0 / 0 floors</span>
+        <button type="button" class="pBtn" id="addFloor">+ Lay a floor</button>
+      </div>
+    </aside>
+
+    <!-- bottom -->
+    <div class="hud hud--bl">
+      <button type="button" class="invite-btn" id="inviteBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z"/><path d="M3 5l7 6 7-6"/></svg>Get launch invite</button>
+      <p class="meta"><span id="metaLeft">Click a building</span><br/><span class="mono-s">or drag to look around</span></p>
+    </div>
+    <div class="hud hud--br">
+      <button type="button" class="compass" id="compass" title="Turn the site plan" aria-label="Turn the site plan"><span>N</span><i></i></button>
+    </div>
+
+    <!-- invite popover -->
+    <div class="pop" id="pop" hidden>
+      <form id="notify" novalidate>
+        <p class="pop__t">We'll email you once, <em>on opening day.</em></p>
+        <div class="pop__row">
+          <label class="sr" for="email">Email</label>
+          <input id="email" type="email" placeholder="you@brand.com" autocomplete="email" required />
+          <button type="submit">Notify me</button>
+        </div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+
+  <div class="s-toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

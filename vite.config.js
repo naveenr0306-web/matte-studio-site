@@ -10,5 +10,5 @@ const logoSymbol = () => ({
 export default defineConfig({
   base: './',
   plugins: [logoSymbol()],
-  build: { rollupOptions: { input: { main: 'index.html', game: 'game.html', fix: 'fix.html' } }, outDir: 'dist', assetsInlineLimit: 0, cssCodeSplit: true },
+  build: { rollupOptions: { input: { main: 'index.html', game: 'game.html', fix: 'fix.html', build: 'build.html' } }, outDir: 'dist', assetsInlineLimit: 0, cssCodeSplit: true },
 });
