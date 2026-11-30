@@ -54,9 +54,9 @@ const C30 = Math.cos(Math.PI / 6), S30 = 0.5;
 function layout() {
   const r = svg.getBoundingClientRect();
   const mobile = r.width < 760;
-  S = Math.min(r.width / (mobile ? 16 : 30), r.height / (mobile ? 24 : 23));
-  OX = r.width * (mobile ? 0.5 : 0.57);
-  OY = r.height * (mobile ? 0.53 : 0.56);
+  S = Math.min(r.width / (mobile ? 14.5 : 30), r.height / (mobile ? 20 : 23));
+  OX = r.width * (mobile ? 0.46 : 0.57);
+  OY = r.height * (mobile ? 0.62 : 0.56);
 }
 
 function proj(x, y, z) {
