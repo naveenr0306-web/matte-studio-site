@@ -34,8 +34,10 @@ const SECTIONS = [
   { id: 'contact', name: 'Contact', desc: 'Book a free call, or send a reel for a free review.', x: 8.2, y: 4.6, w: 3, d: 1.6, floors: 4, built: 4 },
 ];
 // remember a visitor's own progress
+const DEFAULTS = Object.fromEntries(SECTIONS.map((s) => [s.id, s.built]));
 const saved = store.get('built', null);
-if (saved) SECTIONS.forEach((s) => { if (saved[s.id] != null) s.built = Math.min(s.floors, Math.max(s.built, saved[s.id])); });
+if (saved) SECTIONS.forEach((s) => { if (saved[s.id] != null) s.built = Math.min(s.floors, Math.max(0, saved[s.id] | 0)); });
+const save = () => store.set('built', Object.fromEntries(SECTIONS.map((x) => [x.id, Math.round(x.built)])));
 
 // view state (tweened by GSAP, then rendered)
 const V = { yaw: 0, explode: 0, grow: reduced ? 1 : 0, scan: 0 };
@@ -217,6 +219,8 @@ function hud() {
   $('pFloors').textContent = `${s.built} / ${s.floors} floors`;
   $('addFloor').disabled = s.built >= s.floors;
   $('addFloor').textContent = s.built >= s.floors ? 'Done ✓' : '+ Lay a floor';
+  $('removeFloor').disabled = s.built <= 0;
+  $('doneBtn').hidden = !SECTIONS.every((x) => x.built >= x.floors);
   const all = SECTIONS.reduce((a, x) => a + x.built, 0) / SECTIONS.reduce((a, x) => a + x.floors, 0);
   $('metaBuilt').textContent = Math.round(all * 100) + '% built';
   $('metaSections').textContent = `${SECTIONS.length} sections · ${SECTIONS.filter((x) => x.built >= x.floors).length} done`;
@@ -224,7 +228,7 @@ function hud() {
 }
 
 function select(i) {
-  if (i === sel) return;
+  if (i === sel || busy) return;
   sel = i;
   hud();
   scanLoop();
@@ -238,22 +242,92 @@ function scanLoop() {
   gsap.to(V, { scan: 1, duration: 2.6, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: render });
 }
 
-$('addFloor').addEventListener('click', () => {
+// add or remove a floor on the selected building
+let busy = false;
+function changeFloor(dir) {
   const s = SECTIONS[sel];
-  if (s.built >= s.floors) return;
-  const from = { b: s.built };
-  s.built += 1;
-  store.set('built', Object.fromEntries(SECTIONS.map((x) => [x.id, x.built])));
-  // grow the new floor in
-  const target = s.built;
-  s.built = from.b;
-  gsap.to(s, { built: target, duration: reduced ? 0 : 0.5, ease: 'power3.out', onUpdate: render, onComplete: () => {
-    s.built = target; render(); hud();
-    if (s.built >= s.floors) toast(`${s.name} is <em>built.</em>`);
-    if (SECTIONS.every((x) => x.built >= x.floors)) toast('The whole site is <em>built.</em> Opening soon.');
+  const target = s.built + dir;
+  if (busy || target < 0 || target > s.floors) return;
+  const wasDone = SECTIONS.every((x) => x.built >= x.floors);
+  busy = true;
+  gsap.to(s, { built: target, duration: reduced ? 0 : 0.45, ease: 'power3.out', onUpdate: render, onComplete: () => {
+    s.built = target; busy = false; save(); render(); hud();
+    if (dir > 0 && s.built >= s.floors) toast(`${s.name} is <em>built.</em>`);
+    if (dir > 0 && !wasDone && SECTIONS.every((x) => x.built >= x.floors)) setTimeout(openDone, 700);
   } });
-  hud();
+}
+$('addFloor').addEventListener('click', () => changeFloor(1));
+$('removeFloor').addEventListener('click', () => changeFloor(-1));
+
+// reset everything back to the starting state
+$('reset').addEventListener('click', () => {
+  store.set('built', null);
+  const r = $('reset'); r.classList.remove('spin'); void r.offsetWidth; r.classList.add('spin');
+  SECTIONS.forEach((s) => gsap.to(s, { built: DEFAULTS[s.id], duration: reduced ? 0 : 0.8, ease: 'power3.inOut', onUpdate: render }));
+  if (V.explode) document.querySelector('.tool[data-view=explode]').click();
+  if (wire) document.querySelector('.tool[data-view=solid]').click();
+  turns = 0;
+  gsap.to(V, { yaw: 0, duration: reduced ? 0 : 0.9, ease: 'power3.inOut', onUpdate: render });
+  $('compass').querySelector('span').style.transform = '';
+  $('compass').querySelector('i').style.transform = '';
+  setTimeout(() => { SECTIONS.forEach((s) => (s.built = DEFAULTS[s.id])); render(); hud(); }, reduced ? 0 : 850);
+  sel = -1; select(0);
+  toast('Build <em>reset.</em>');
 });
+
+// ---------------------------------------------------------------------------
+// The finished UI: a wireframe of the whole website, shown when every
+// section is built.
+// ---------------------------------------------------------------------------
+function wireframe() {
+  const r = (x, y, w, h, c = 'bx', rx = 4) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+  const l = (x1, y1, x2, c = 'ln') => `<path class="${c}" d="M${x1} ${y1}H${x2}"/>`;
+  const tag = (y, n, name) => `<text class="tag" x="18" y="${y}">${n}</text><text class="tag" x="18" y="${y + 12}">${name.toUpperCase()}</text>`;
+  const sec = (i, body) => `<g class="sec" style="animation-delay:${0.15 + i * 0.18}s">${body}</g>`;
+  const X = 90, W = 490;
+  let y = 0;
+  const out = [];
+  // browser chrome
+  out.push(`<rect x="0" y="0" width="600" height="28" fill="#121316"/><circle cx="16" cy="14" r="4" fill="#2E3036"/><circle cx="30" cy="14" r="4" fill="#2E3036"/><circle cx="44" cy="14" r="4" fill="#2E3036"/>${r(200, 7, 200, 14, 'bx', 7)}<text class="tag" x="300" y="17" text-anchor="middle">mattestudio.co</text>`);
+  // nav
+  y = 44;
+  out.push(sec(0, `${l(X, y + 8, X + 60)}${l(X + 250, y + 8, X + 280, 'lt')}${l(X + 296, y + 8, X + 326, 'lt')}${l(X + 342, y + 8, X + 372, 'lt')}${r(X + 400, y, 90, 18, 'bx', 9)}`));
+  // 01 hero
+  y = 84;
+  out.push(sec(0, `${tag(y + 10, '01', 'Hero')}${l(X, y + 14, X + 230)}${l(X, y + 34, X + 200)}<path class="em" d="M${X} ${y + 56}h150"/>${l(X, y + 82, X + 240, 'lt')}${l(X, y + 94, X + 210, 'lt')}<rect class="emf" x="${X}" y="${y + 112}" width="96" height="24" rx="12"/>${r(X + 106, y + 112, 96, 24, 'bx', 12)}${r(X + 320, y, 120, 170, 'bx', 14)}${l(X + 336, y + 140, X + 410, 'lt')}${l(X + 336, y + 150, X + 390, 'lt')}<path class="lt" d="M${X + 320} ${y + 165}h120"/>`));
+  // 02 services
+  y = 290;
+  let cards = '';
+  for (let k = 0; k < 3; k++) { const cx = X + k * 166; cards += `${r(cx, y + 24, 156, 92)}${l(cx + 14, y + 44, cx + 40, 'em')}${l(cx + 14, y + 66, cx + 120)}${l(cx + 14, y + 82, cx + 130, 'lt')}${l(cx + 14, y + 94, cx + 100, 'lt')}`; }
+  out.push(sec(1, `${tag(y + 10, '02', 'Services')}${l(X, y + 6, X + 180)}${cards}`));
+  // 03 work
+  y = 430;
+  let tiles = '';
+  for (let k = 0; k < 4; k++) { const cx = X + k * 124; tiles += `${r(cx, y + 24, 114, 150, 'bx', 10)}<path class="lt" d="M${cx + 10} ${y + 164}h94"/><path class="${k === 1 ? 'em' : 'lt'}" d="M${cx + 10} ${y + 164}h${k === 1 ? 60 : 40}"/>`; }
+  out.push(sec(2, `${tag(y + 10, '03', 'Work')}${l(X, y + 6, X + 160)}${tiles}`));
+  // 04 pricing
+  y = 630;
+  let plans = '';
+  for (let k = 0; k < 3; k++) { const cx = X + k * 166; plans += `${r(cx, y + 24, 156, 120, 'bx', 10)}${k === 1 ? `<rect x="${cx}" y="${y + 24}" width="156" height="120" rx="10" fill="none" stroke="#FF5A1F" stroke-width="1.4"/>` : ''}${l(cx + 14, y + 44, cx + 60, 'lt')}${l(cx + 14, y + 66, cx + 90)}${l(cx + 14, y + 86, cx + 130, 'lt')}${l(cx + 14, y + 98, cx + 110, 'lt')}${r(cx + 14, y + 114, 128, 20, k === 1 ? 'emf' : 'bx', 10)}`; }
+  out.push(sec(3, `${tag(y + 10, '04', 'Pricing')}${l(X, y + 6, X + 140)}${plans}`));
+  // 05 contact / footer
+  y = 800;
+  out.push(sec(4, `${tag(y + 10, '05', 'Contact')}${l(X, y + 14, X + 220)}<path class="em" d="M${X} ${y + 34}h120"/>${r(X, y + 54, 230, 28, 'bx', 8)}<rect class="emf" x="${X + 240}" y="${y + 54}" width="90" height="28" rx="8"/><path class="lt" d="M${X} ${y + 104}H${X + W}"/>${l(X, y + 122, X + 60, 'lt')}${l(X + 400, y + 122, X + W, 'lt')}`));
+  return `<svg class="wf" viewBox="0 0 600 940" role="img" aria-label="Wireframe of the finished Matte Studio website: hero, services, work, pricing and contact">${out.join('')}</svg>`;
+}
+
+function openDone() {
+  $('wireframe').innerHTML = wireframe();
+  $('done').hidden = false;
+  $('doneClose').focus();
+}
+const closeDone = () => { $('done').hidden = true; };
+$('doneBtn').addEventListener('click', openDone);
+$('doneClose').addEventListener('click', closeDone);
+$('doneBack').addEventListener('click', closeDone);
+$('done').addEventListener('click', (e) => { if (e.target === $('done')) closeDone(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('done').hidden) closeDone(); });
+$('doneInvite').addEventListener('click', () => { closeDone(); $('pop').hidden = true; $('inviteBtn').click(); });
 
 // view tools
 document.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => {
@@ -317,8 +391,12 @@ window.addEventListener('keydown', (e) => {
 
 // invite popover
 const pop = $('pop');
-$('inviteBtn').addEventListener('click', () => { pop.hidden = !pop.hidden; if (!pop.hidden) $('email').focus(); });
+$('inviteBtn').addEventListener('click', () => {
+  pop.hidden = !pop.hidden;
+  if (!pop.hidden) { $('ok').hidden = true; $('notify').hidden = false; $('msg').textContent = ''; $('email').focus(); }
+});
 document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('#inviteBtn')) pop.hidden = true; });
+$('okClose').addEventListener('click', () => { pop.hidden = true; });
 $('notify').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('email').value.trim();
@@ -329,8 +407,13 @@ $('notify').addEventListener('submit', async (e) => {
   try {
     const res = await fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, source: 'build' }) });
     if (!res.ok) throw 0;
-    msg.textContent = 'You’re on the list. See you on opening day.';
+    msg.textContent = '';
     e.target.reset();
+    e.target.hidden = true;
+    $('ok').hidden = false;
+    $('okSub').textContent = `We'll email ${email} once, on opening day.`;
+    $('okClose').focus();
+    toast('You\'re on the list. <em>Thank you.</em>');
   } catch {
     msg.textContent = 'Something went wrong. Email hello@mattestudio.co instead.';
   }

@@ -48,6 +48,8 @@
         <button type="button" class="tool is-on" data-view="solid" aria-pressed="true" title="Solid view"><svg viewBox="0 0 20 20"><path d="M10 2l7 4v8l-7 4-7-4V6z"/><path d="M3 6l7 4 7-4M10 10v8"/></svg></button>
         <button type="button" class="tool" data-view="wire" aria-pressed="false" title="Wireframe view"><svg viewBox="0 0 20 20"><path d="M10 2l7 4v8l-7 4-7-4V6z" stroke-dasharray="2 2"/><path d="M3 6l7 4 7-4M10 10v8" stroke-dasharray="2 2"/></svg></button>
         <button type="button" class="tool" data-view="explode" aria-pressed="false" title="Explode the floors"><svg viewBox="0 0 20 20"><path d="M4 4h12M4 10h12M4 16h12"/><path d="M10 1v2M10 7v1M10 12v1M10 17v2" opacity=".5"/></svg></button>
+        <span class="tools__sep" aria-hidden="true"></span>
+        <button type="button" class="tool" id="reset" title="Reset the build"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 1.8-4.3"/><path d="M4 3v3.5h3.5"/></svg></button>
       </div>
     </div>
 
@@ -59,12 +61,16 @@
       <div class="pBar"><i id="pBar"></i></div>
       <div class="pRow">
         <span class="mono" id="pFloors">0 / 0 floors</span>
-        <button type="button" class="pBtn" id="addFloor">+ Lay a floor</button>
+        <span class="pBtns">
+          <button type="button" class="pBtn pBtn--sq" id="removeFloor" aria-label="Remove a floor" title="Remove a floor">−</button>
+          <button type="button" class="pBtn" id="addFloor">+ Lay a floor</button>
+        </span>
       </div>
     </aside>
 
     <!-- bottom -->
     <div class="hud hud--bl">
+      <button type="button" class="done-btn" id="doneBtn" hidden>See the finished UI</button>
       <button type="button" class="invite-btn" id="inviteBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z"/><path d="M3 5l7 6 7-6"/></svg>Get launch invite</button>
       <p class="meta"><span id="metaLeft">Click a building</span><br/><span class="mono-s">or drag to look around</span></p>
     </div>
@@ -74,6 +80,12 @@
 
     <!-- invite popover -->
     <div class="pop" id="pop" hidden>
+      <div class="ok" id="ok" hidden>
+        <span class="ok__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <p class="ok__t">You're on the list. <em>Thank you.</em></p>
+        <p class="ok__s" id="okSub">We'll email you once, on opening day.</p>
+        <button type="button" class="ok__btn" id="okClose">Back to the build</button>
+      </div>
       <form id="notify" novalidate>
         <p class="pop__t">We'll email you once, <em>on opening day.</em></p>
         <div class="pop__row">
@@ -85,6 +97,20 @@
       </form>
     </div>
   </main>
+
+  <div class="done" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+    <div class="done__card">
+      <button type="button" class="done__x" id="doneClose" aria-label="Close">×</button>
+      <p class="label">All 5 sections built</p>
+      <h2 class="done__t" id="doneTitle">The website, <em>assembled.</em></h2>
+      <p class="done__s">Here's the wireframe of what you just built. The real thing opens soon.</p>
+      <div class="done__frame" id="wireframe"></div>
+      <div class="done__btns">
+        <button type="button" class="invite-btn" id="doneInvite">Get launch invite</button>
+        <button type="button" class="ghost-btn" id="doneBack">Back to the site plan</button>
+      </div>
+    </div>
+  </div>
 
   <div class="s-toast" id="toast" role="status" aria-live="polite"></div>
 </body>

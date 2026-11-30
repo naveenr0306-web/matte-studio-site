@@ -126,3 +126,52 @@ em { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-s
   .pop { left: 12px; bottom: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+
+/* remove floor, reset */
+.pBtns { display: inline-flex; gap: 6px; }
+.pBtn--sq { width: 32px; padding: 0; font-size: 16px; line-height: 1; }
+.tools__sep { height: 1px; margin: 2px 6px; background: var(--border); }
+.tool#reset:hover { color: var(--t1); }
+.tool#reset.spin svg { transition: transform .6s var(--ease); transform: rotate(-360deg); }
+
+/* signup acknowledgement */
+.ok { text-align: left; }
+.ok[hidden] { display: none; }
+.ok__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ember); margin-bottom: 12px; animation: okPop .5s var(--ease); }
+.ok__icon svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: okDraw .5s .2s var(--ease) forwards; }
+@keyframes okPop { from { transform: scale(.4); opacity: 0; } }
+@keyframes okDraw { to { stroke-dashoffset: 0; } }
+.ok__t { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+.ok__t em { font-size: 1.12em; }
+.ok__s { color: var(--t3); font-size: 14px; margin-top: 4px; }
+.ok__btn { margin-top: 14px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--raised); color: var(--t1); font-weight: 500; cursor: pointer; }
+
+/* finished-UI modal */
+.done-btn { height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--ember); background: rgba(255,90,31,.1); color: var(--t1); font-weight: 500; cursor: pointer; flex: none; }
+.done-btn[hidden] { display: none; }
+.done { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(5,5,6,.78); backdrop-filter: blur(6px); animation: fadeIn .4s var(--ease); }
+.done[hidden] { display: none; }
+@keyframes fadeIn { from { opacity: 0; } }
+.done__card { position: relative; width: min(760px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: clamp(20px, 3vw, 32px); border-radius: 22px; background: var(--card); border: 1px solid var(--border-strong); }
+.done__x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--t2); font-size: 22px; line-height: 1; cursor: pointer; }
+.done__t { font-weight: 500; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.035em; line-height: 1.05; margin-top: 8px; }
+.done__t em { font-size: 1.12em; }
+.done__s { color: var(--t3); margin-top: 8px; }
+.done__frame { margin: 20px 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--ink); }
+.done__frame svg { display: block; width: 100%; height: auto; }
+.done__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.ghost-btn { height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--border-strong); background: transparent; color: var(--t1); font-weight: 500; cursor: pointer; }
+.wf .ln { fill: none; stroke: #8A8F98; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.wf .lt { fill: none; stroke: #3a3d44; stroke-width: 1; }
+.wf .bx { fill: #0E0F11; stroke: #2E3036; stroke-width: 1; }
+.wf .em { fill: none; stroke: var(--ember); stroke-width: 2; stroke-linecap: round; }
+.wf .emf { fill: var(--ember); }
+.wf .tag { font: 400 9px var(--f-mono); fill: #62666D; letter-spacing: .08em; }
+.wf .tagE { fill: var(--ember); }
+.wf .sec { opacity: 0; animation: wfIn .6s var(--ease) forwards; }
+@keyframes wfIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .done-btn { height: 40px; font-size: 13px; padding: 0 12px; }
+  .hud--bl .done-btn:not([hidden]) ~ .invite-btn { height: 40px; padding: 0 12px; font-size: 13px; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .wf .sec, .ok__icon, .ok__icon svg { animation: none; opacity: 1; stroke-dashoffset: 0; } }
