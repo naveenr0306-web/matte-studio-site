@@ -54,7 +54,10 @@ let S = 30, OX = 0, OY = 0;
 const C30 = Math.cos(Math.PI / 6), S30 = 0.5;
 
 function layout() {
-  const r = svg.getBoundingClientRect();
+  // measure the card, not the svg: some mobile browsers report the svg's
+  // size late or as 0 on first paint
+  const c = $('card').getBoundingClientRect();
+  const r = { width: c.width || window.innerWidth, height: c.height || window.innerHeight };
   const mobile = r.width < 760;
   S = Math.min(r.width / (mobile ? 14.5 : 30), r.height / (mobile ? 20 : 23));
   OX = r.width * (mobile ? 0.46 : 0.57);
@@ -432,7 +435,13 @@ function toast(html) {
 layout();
 hud();
 render();
-window.addEventListener('resize', () => { layout(); render(); });
+const relayout = () => { layout(); render(); };
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', () => setTimeout(relayout, 300));
+window.addEventListener('load', relayout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+if ('ResizeObserver' in window) new ResizeObserver(relayout).observe($('card'));
+requestAnimationFrame(relayout);
 if (!reduced) {
   gsap.to(V, { grow: 1, duration: 1.8, ease: 'power3.out', delay: 0.2, onUpdate: render, onComplete: scanLoop });
   gsap.from('.hud, .panel', { opacity: 0, y: 12, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.4 });
