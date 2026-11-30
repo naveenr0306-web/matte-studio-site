@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Matte Studio — Fix This Reel</title>
+  <meta name="description" content="Matte Studio is opening soon. Play Fix This Reel: make five editing calls and watch the retention curve respond." />
+  <meta property="og:title" content="Fix This Reel by Matte Studio" />
+  <meta property="og:description" content="Five editing calls. One retention curve. Can you save the reel?" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050506" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <script type="module" src="./src/fix.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!--LOGO_SYMBOL-->
+  </svg>
+
+  <header class="top">
+    <a class="s-logo" href="./" aria-label="Matte Studio"><svg viewBox="0 0 133 18" width="120" height="16"><use href="#wordmark"/></svg></a>
+    <span class="pill"><i class="dot"></i>Opening soon</span>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">Opening soon</p>
+      <h1 class="hero-serif"><span>The studio's almost ready.</span> <em>Fix this reel.</em></h1>
+      <p class="lede">A real-looking reel, cut badly. Make five editing calls and watch the retention curve react. See how many viewers you can keep to the end.</p>
+    </section>
+
+    <section class="stage-card fx" aria-label="Fix This Reel game">
+      <div class="fx__grid">
+        <!-- the reel -->
+        <div class="phone" id="phone" aria-hidden="true">
+          <div class="phone__screen">
+            <div class="reel" id="reel">
+              <div class="reel__bg" id="reelBg"></div>
+              <div class="reel__cut" id="reelCut"></div>
+              <p class="reel__hook" id="reelHook"></p>
+              <div class="reel__side"><i>♥</i><i>💬</i><i>↗</i></div>
+              <div class="reel__foot">
+                <p class="reel__handle" id="reelHandle"></p>
+                <p class="reel__cap" id="reelCap"></p>
+                <p class="reel__music" id="reelMusic"></p>
+              </div>
+              <div class="reel__prog"><i id="reelProg"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- the controls -->
+        <div class="desk">
+          <div class="desk__head">
+            <div>
+              <p class="label" id="brief">The brief</p>
+              <p class="client" id="client"></p>
+            </div>
+            <div class="meter">
+              <p class="label">Avg. watched</p>
+              <p class="meter__n"><span id="avg">0</span>%</p>
+            </div>
+          </div>
+
+          <div class="curve">
+            <svg viewBox="0 0 320 120" preserveAspectRatio="none" id="curve">
+              <defs><linearGradient id="cfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A1F" stop-opacity=".35"/><stop offset="1" stop-color="#FF5A1F" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 30H320M0 60H320M0 90H320" stroke="#1d1e22" stroke-width="1"/>
+              <path id="cGhost" fill="none" stroke="#62666D" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path id="cArea" fill="url(#cfill)"/>
+              <path id="cLine" fill="none" stroke="#FF8A4C" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+            <div class="curve__axis"><span>0s</span><span>Viewers still watching</span><span id="dur">30s</span></div>
+          </div>
+
+          <div class="step" id="step">
+            <div class="step__head">
+              <p class="label"><span id="stepN">1</span> / 5 · <span id="stepName">The hook</span></p>
+              <div class="dots" id="dots"></div>
+            </div>
+            <p class="step__q" id="stepQ"></p>
+            <div class="opts" id="opts"></div>
+            <div class="why" id="why" hidden>
+              <p id="whyText"></p>
+              <button type="button" class="next" id="next">Next call</button>
+            </div>
+          </div>
+
+          <div class="result" id="result" hidden>
+            <p class="label">Final cut</p>
+            <p class="result__n"><span id="final">0</span>% <em id="grade"></em></p>
+            <p class="result__sub" id="resultSub"></p>
+            <ul class="result__list" id="resultList"></ul>
+            <div class="result__btns">
+              <button type="button" class="next" id="again">Fix another reel</button>
+              <a class="ghost" href="#invite">Get a real reel reviewed</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="totals fx__totals"><span id="fixed">0</span> reels fixed so far · best final cut: <span id="record">0</span>%</p>
+    </section>
+
+    <section class="invite" id="invite">
+      <div>
+        <h2 class="two-line">Get your <em>launch invite</em></h2>
+        <p>We'll email you once, on opening day. Everyone on the list gets a free review of one real reel.</p>
+      </div>
+      <form id="notify" novalidate>
+        <label class="sr" for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@brand.com" autocomplete="email" required />
+        <button type="submit">Notify me</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Matte Studio · AI-powered content, human taste</p>
+    <p><a href="mailto:hello@mattestudio.co">hello@mattestudio.co</a></p>
+  </footer>
+  <div class="s-toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

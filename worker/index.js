@@ -30,6 +30,23 @@ async function handleScore(request, env) {
   return json({ best });
 }
 
+// Shared stats for the Fix This Reel game: how many reels were finished, and the best final cut.
+async function handleFix(request, env) {
+  if (!env.BUILD) return json({ count: 0, best: 0 });
+  let count = await num(env, 'fix:count');
+  let best = await num(env, 'fix:best');
+  if (request.method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch {}
+    const s = parseInt(body.score, 10) || 0;
+    if (s > 0 && s <= 100) {
+      count += 1; await env.BUILD.put('fix:count', String(count));
+      if (s > best) { best = s; await env.BUILD.put('fix:best', String(best)); }
+    }
+  }
+  return json({ count, best });
+}
+
 async function handleNotify(request, env) {
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
   let body = {};
@@ -62,6 +79,7 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     if (pathname === '/soon' || pathname === '/soon.html') return Response.redirect(new URL('/', url), 301);
+    if (pathname === '/api/fix') return handleFix(request, env);
     if (pathname === '/api/score') return handleScore(request, env);
     if (pathname === '/api/notify') return handleNotify(request, env);
     // Coming-soon page (Frame Chase) at the root. Add ?preview to see the full site.
