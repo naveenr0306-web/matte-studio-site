@@ -442,7 +442,12 @@ window.addEventListener('load', relayout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 if ('ResizeObserver' in window) new ResizeObserver(relayout).observe($('card'));
 requestAnimationFrame(relayout);
-if (!reduced) {
-  gsap.to(V, { grow: 1, duration: 1.8, ease: 'power3.out', delay: 0.2, onUpdate: render, onComplete: scanLoop });
-  gsap.from('.hud, .panel', { opacity: 0, y: 12, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.4 });
-} else scanLoop();
+function intro() {
+  if (!reduced) {
+    gsap.to(V, { grow: 1, duration: 1.8, ease: 'power3.out', delay: 0.1, onUpdate: render, onComplete: scanLoop });
+    gsap.from('.hud, .panel', { opacity: 0, y: 12, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.3 });
+  } else scanLoop();
+}
+// wait for the logo loading screen to finish so the build-up is seen
+if (window.__mloaderDone || !document.getElementById('mloader')) intro();
+else window.addEventListener('mloader:done', intro, { once: true });
