@@ -19,9 +19,8 @@
     </svg>
   </div></div>
   <script>(function(){var el=document.getElementById('mloader'),t0=Date.now(),fin=false;
-  try{if(sessionStorage.getItem('matte-loader')){el.remove();window.__mloaderDone=true;return}}catch(e){}
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,min=reduce?500:1400;
-  function done(){if(fin)return;fin=true;setTimeout(function(){el.classList.add('out');try{sessionStorage.setItem('matte-loader','1')}catch(e){}
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,min=reduce?800:2800;
+  function done(){if(fin)return;fin=true;setTimeout(function(){el.classList.add('out');
   window.__mloaderDone=true;window.dispatchEvent(new Event('mloader:done'));setTimeout(function(){el.remove()},700)},Math.max(0,min-(Date.now()-t0)))}
   if(document.readyState==='complete')done();else window.addEventListener('load',done);setTimeout(done,8000);})();</script>
 </div>
