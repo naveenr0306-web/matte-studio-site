@@ -3,23 +3,18 @@
   <style>
     #mloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#08090A;transition:opacity .6s cubic-bezier(.22,.8,.2,1),visibility .6s}
     #mloader.out{opacity:0;visibility:hidden}
-    #mloader .ml-stage{width:min(150px,36vw);perspective:700px}
-    #mloader .ml-spin{transform-style:preserve-3d;animation:mlSpin 2.8s cubic-bezier(.65,0,.35,1) infinite}
-    #mloader svg{display:block;width:100%;height:auto;overflow:visible;color:#F7F8F8}
-    #mloader .ml-trace{stroke-dasharray:1 1;stroke-dashoffset:1;animation:mlDraw 2.8s cubic-bezier(.65,0,.35,1) infinite}
-    /* draw in while turning to face us, hold, then erase while turning away */
-    @keyframes mlDraw{0%{stroke-dashoffset:1}45%,62%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
-    @keyframes mlSpin{0%{transform:rotateY(-78deg) rotateX(8deg) scale(.92)}45%,62%{transform:rotateY(0) rotateX(0) scale(1)}100%{transform:rotateY(78deg) rotateX(8deg) scale(.92)}}
-    @media (prefers-reduced-motion:reduce){#mloader .ml-spin{animation:none}#mloader .ml-trace{animation:none;stroke-dashoffset:0}}
+    #mloader video{width:min(300px,62vw);height:auto;display:block;mix-blend-mode:lighten;background:#08090A;filter:contrast(1.08) brightness(.97);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+    #mloader .ml-still{display:none;width:min(120px,30vw);color:#F7F8F8}
+    @media (prefers-reduced-motion:reduce){#mloader video{display:none}#mloader .ml-still{display:block}}
   </style>
-  <div class="ml-stage"><div class="ml-spin">
-    <svg viewBox="-30 -30 704 520" aria-hidden="true">
-      <defs><mask id="mlMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="724" height="540"><path class="ml-trace" pathLength="1" d="M197 296 L197 352 L73 440 L38 446 L15 420 L15 125 L24 92 L94 54 L120 42 L144 51 L411 207 L463 205 L607 120 M627 70 L627 370 L607 385 L505 440 L480 446 L458 410 L458 290 L440 274 L345 330 L300 332 L42 168 M607 55 L551 22 L523 18 L334 126" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>
-      <path fill="currentColor" fill-rule="evenodd" d="M531 0C541 0 550 2 558 7L616 41C633 51 643 66 643 85V354C643 375 633 392 615 402L523 453C515 457 507 459 498 459C468 459 443 437 443 408V296C443 292 441 291 438 293L351 345C334 355 311 353 293 342L31 183V405C31 423 48 434 66 423L171 360C178 356 182 348 182 339V291L212 309V340C212 361 204 378 186 389L80 453C71 458 62 458 53 458C23 458 0 437 0 409V127C0 108 9 91 25 80L85 41C105 28 129 24 150 36L419 193C431 200 444 199 456 192L598 106C613 97 613 77 598 68L544 36C535 31 524 30 515 35L350 135L318 118L496 10C507 3 519 0 531 0ZM31 127C31 117 35 110 44 104L103 67C114 60 127 60 138 66L402 220C424 234 449 232 471 219L612 134V354C612 364 607 372 599 377L516 423C497 434 474 423 474 404V291C474 266 451 252 430 262L340 315C330 321 320 321 310 315L54 159C39 150 31 142 31 127Z" mask="url(#mlMask)"/>
-    </svg>
-  </div></div>
+  <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="/media/loader.webm" type="video/webm">
+    <source src="/media/loader.mp4" type="video/mp4">
+  </video>
+  <svg class="ml-still" viewBox="0 0 644 460" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M531 0C541 0 550 2 558 7L616 41C633 51 643 66 643 85V354C643 375 633 392 615 402L523 453C515 457 507 459 498 459C468 459 443 437 443 408V296C443 292 441 291 438 293L351 345C334 355 311 353 293 342L31 183V405C31 423 48 434 66 423L171 360C178 356 182 348 182 339V291L212 309V340C212 361 204 378 186 389L80 453C71 458 62 458 53 458C23 458 0 437 0 409V127C0 108 9 91 25 80L85 41C105 28 129 24 150 36L419 193C431 200 444 199 456 192L598 106C613 97 613 77 598 68L544 36C535 31 524 30 515 35L350 135L318 118L496 10C507 3 519 0 531 0ZM31 127C31 117 35 110 44 104L103 67C114 60 127 60 138 66L402 220C424 234 449 232 471 219L612 134V354C612 364 607 372 599 377L516 423C497 434 474 423 474 404V291C474 266 451 252 430 262L340 315C330 321 320 321 310 315L54 159C39 150 31 142 31 127Z"/></svg>
   <script>(function(){var el=document.getElementById('mloader'),t0=Date.now(),fin=false;
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,min=reduce?800:2800;
+  var v=el.querySelector('video');if(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,min=reduce?800:3200;
   function done(){if(fin)return;fin=true;setTimeout(function(){el.classList.add('out');
   window.__mloaderDone=true;window.dispatchEvent(new Event('mloader:done'));setTimeout(function(){el.remove()},700)},Math.max(0,min-(Date.now()-t0)))}
   if(document.readyState==='complete')done();else window.addEventListener('load',done);setTimeout(done,8000);})();</script>
