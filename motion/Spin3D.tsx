@@ -45,7 +45,7 @@ export const Spin3D: React.FC<{ still?: number }> = ({ still }) => {
           if (on - off <= 0.0005) return null;
           return (
             <polyline key={i} points={pts.map((p) => proj(p).map((n) => n.toFixed(2)).join(',')).join(' ')}
-              fill="none" stroke="#F7F8F8" strokeWidth={31 * S} strokeLinecap="round" strokeLinejoin="round"
+              fill="none" stroke="#FFFFFF" strokeWidth={31 * S} strokeLinecap="round" strokeLinejoin="round"
               pathLength={1} strokeDasharray={`${on - off} 2`} strokeDashoffset={-off} />
           );
         })}
