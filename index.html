@@ -464,14 +464,13 @@
         <div class="review__copy">
           <p class="index"><b>8.0</b>Free reel audit</p>
           <h2 class="h1" data-split>Not sure it’s ready? <em class="ser">Check your reel, free.</em></h2>
-          <p class="body-l tone-3" data-fade>Upload one reel. We check it against Instagram’s own guidance in seconds: length, sound, size, borders, hook and more. Then we email you a PDF that says what to fix first.</p>
+          <p class="body-l tone-3" data-fade>Upload one reel and tell us where to send the report. We check it against Instagram’s own guidance (length, sound, size, borders and more) and email you a PDF that says what to fix first.</p>
         </div>
         <div class="card-form rc" data-fade data-reelcheck>
-          <!-- Step 1: upload. The check runs in the browser. -->
-          <div class="form" data-step="upload">
+          <form class="form" data-step="form" novalidate>
             <div class="form__head">
               <h3 class="h3">Check your reel</h3>
-              <p class="body-s tone-3">An instant check against Instagram’s own guidance. Your PDF report comes by email.</p>
+              <p class="body-s tone-3">We check it against Instagram’s own guidance and email you the full report as a PDF.</p>
             </div>
             <hr />
             <div class="field">
@@ -491,45 +490,6 @@
               </label>
               <em class="field__err" aria-live="polite"></em>
             </div>
-            <p class="body-xs tone-4 form__foot">The check runs on your device. Nothing is sent until you ask for the report.</p>
-          </div>
-
-          <!-- Step 2: checking -->
-          <div class="rc__checking" data-step="checking" hidden>
-            <span class="rc__spin" aria-hidden="true"></span>
-            <p class="ui-title">Checking your reel</p>
-            <p class="mono-label tone-3" data-rc-progress aria-live="polite">Reading video</p>
-          </div>
-
-          <!-- Step 3: results, questions and details -->
-          <form class="form" data-step="results" hidden novalidate>
-            <div class="rc__verdict" data-rc-verdict>
-              <p class="mono-tag tone-3">Verdict</p>
-              <h3 class="h2" data-rc-title></h3>
-              <p class="body-s tone-3" data-rc-line></p>
-              <div class="rc__meters">
-                <div><span class="mono-label tone-3">Must-pass</span><b data-rc-must></b><i class="rc__bar"><s data-rc-must-bar></s></i></div>
-                <div><span class="mono-label tone-3">Recommended</span><b data-rc-rec></b><i class="rc__bar rc__bar--paper"><s data-rc-rec-bar></s></i></div>
-              </div>
-            </div>
-            <div>
-              <p class="ui-title">What we measured</p>
-              <ul class="rc__list" data-rc-auto></ul>
-            </div>
-            <fieldset class="rc__qs">
-              <legend class="ui-title">A few quick questions</legend>
-              <p class="body-xs tone-3">Some things only you can tell us. Skip any you’re not sure about.</p>
-              <div data-rc-questions></div>
-            </fieldset>
-            <label class="field">
-              <span>Caption <i class="tone-4">(optional)</i></span>
-              <textarea name="caption" rows="3" placeholder="Paste the caption you plan to post, hashtags included" data-rc-caption></textarea>
-            </label>
-            <hr />
-            <div class="form__head">
-              <h3 class="h3">Get the full report</h3>
-              <p class="body-s tone-3">A PDF with every check, what to fix first, and frames from your reel.</p>
-            </div>
             <div class="field-row">
               <label class="field"><span>Your name</span><input type="text" name="name" placeholder="Your name" required autocomplete="name" /><em class="field__err" aria-live="polite"></em></label>
               <label class="field"><span>Your email</span><input type="email" name="email" placeholder="you@company.com" required autocomplete="email" /><em class="field__err" aria-live="polite"></em></label>
@@ -537,17 +497,15 @@
             <label class="field"><span>Instagram handle <i class="tone-4">(optional)</i></span><input type="text" name="instagram" placeholder="@yourbrand" autocomplete="off" /></label>
             <label class="rc__consent"><input type="checkbox" name="consent" value="yes" /><span class="body-xs tone-3">Send me occasional tips and offers from Matte Studio. You can unsubscribe any time.</span></label>
             <input type="text" name="company_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <button class="btn btn--primary btn--block" type="submit"><span class="btn__label">Email me the report</span><span class="spinner" aria-hidden="true"></span></button>
-            <p class="body-xs tone-4 form__foot">Free. We get a copy of the report and your reel so we can follow up with notes. <button type="button" class="rc__link" data-rc-restart>Check a different reel</button></p>
+            <button class="btn btn--primary btn--block" type="submit"><span class="btn__label">Email me my report</span><span class="spinner" aria-hidden="true"></span></button>
+            <p class="body-xs tone-4 form__foot" data-rc-status aria-live="polite">Free. The report comes from hello@mattestudio.co. We get a copy too, so we can follow up.</p>
           </form>
 
-          <!-- Step 4: sent -->
           <div class="form-done" data-step="done" hidden>
             <span class="form-done__icon"><svg><use href="#i-check"/></svg></span>
             <h3 class="h3">Sent. Check your inbox.</h3>
-            <p class="body-s tone-3" data-rc-done-line>Your PDF report is on its way.</p>
+            <p class="body-s tone-3" data-rc-done-line>Your report is on its way.</p>
             <div class="rc__done-actions">
-              <a class="btn btn--ghost btn--sm" data-rc-download download="Matte-Studio-reel-check.pdf" href="#">Download the PDF</a>
               <button class="btn btn--ghost btn--sm" type="button" data-rc-restart>Check another reel</button>
             </div>
           </div>

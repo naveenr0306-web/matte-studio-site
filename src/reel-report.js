@@ -28,7 +28,7 @@ async function loadFont(name) {
 
 const rr = (w, h, r) => `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
 
-export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookingUrl = '', siteUrl = 'https://www.mattestudio.co', email = 'hello@mattestudio.co', captionGiven = false, date = new Date() }) {
+export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookingUrl = '', siteUrl = 'https://www.mattestudio.co', email = 'hello@mattestudio.co', hints = {}, date = new Date() }) {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const [reg, med, ser, mono] = await Promise.all(['Inter-Regular', 'Inter-Medium', 'InstrumentSerif-Italic', 'GeistMono-Regular'].map(loadFont));
@@ -127,7 +127,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   text('VERDICT', M + 24, y + 30, { f: 'mono', size: 7.5, color: C.steel, track: 0.06 });
   const words = sum.title.split(' '); const last = words.pop();
   headline(words.join(' '), last + '.', M + 24, y + 68, 30, C.paper);
-  para(sum.line, M + 24, y + 92, CW * 0.62, { size: 10, color: C.steel, lh: 1.5 });
+  para(sum.line, M + 24, y + 92, CW * 0.8, { size: 10, color: C.steel, lh: 1.5 });
   // meters
   const meter = (label, val, max, fill, x, yy, w) => {
     text(label, x, yy, { f: 'mono', size: 7.5, color: C.steel, track: 0.04 });
@@ -164,7 +164,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   need(60);
   headline(fixes.length ? 'What to' : 'Nothing to', fixes.length ? 'fix first.' : 'fix.', M, y + 20, 22);
   y += 40;
-  if (!fixes.length) { y += para('Every check you answered passed. Post it, then watch how many people send it on.', M, y, CW, { size: 10.5, color: C.steel }); }
+  if (!fixes.length) { y += para('Every measured check passed. Tick off the checklist on page 3, then post it.', M, y, CW, { size: 10.5, color: C.steel }); }
   for (const [i, r] of fixes.entries()) {
     const body = wrap(r.d || r.r, 'reg', 10, CW - 40);
     if (y + 22 + body.length * 15 > H - 64) break;
@@ -176,12 +176,12 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
 
   // ================= Full check =================
   newPage();
-  headline('Every check,', 'line by line.', M, y + 30, 30);
+  headline('What we', 'measured.', M, y + 30, 30);
   y += 52;
-  y += para('Must-pass checks decide whether Instagram can show your reel to people who don’t follow you. Recommended checks decide how far it travels. “Not answered” means a question you skipped.', M, y, CW * 0.85, { size: 10, color: C.steel });
+  y += para('Must-pass checks decide whether Instagram can show your reel to people who don’t follow you. Recommended checks decide how far it travels. These come straight from your video file.', M, y, CW * 0.85, { size: 10, color: C.steel });
   y += 14;
   const pill = (s, x, yTop) => {
-    const lab = { pass: 'PASS', fail: 'FIX', warn: 'IMPROVE', todo: 'NOT ANSWERED', wait: '—' }[s];
+    const lab = { pass: 'PASS', fail: 'FIX', warn: 'IMPROVE', todo: 'NOT CHECKED' }[s];
     const w = width(lab, 'mono', 6.5, 0.06) + 14;
     const tone = C.status[s] || C.steel; // pass green, improve yellow, fix red; not answered stays steel
     const st = { borderColor: tone, borderWidth: s === 'todo' || s === 'wait' ? 0.7 : 0.9 };
@@ -196,12 +196,10 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
     y += 10;
     for (const r of sum.rows.filter((x) => x.g === key)) {
       let detail = r.d || '';
-      if (r.k === 'caption' && !captionGiven) detail = 'No caption added, so this wasn’t checked.';
-      if (!detail && r.s === 'todo') detail = 'Not answered.';
       const tx = M + 82, tw = 150, dx = M + 244, dw = CW - 244;
       const tLines = wrap(r.t, 'med', 10, tw);
       const dLines = detail ? wrap(detail, 'reg', 9, dw) : [];
-      const ruleLines = r.s === 'pass' || r.s === 'todo' ? [] : wrap(r.r, 'reg', 8, dw);
+      const ruleLines = r.s === 'pass' ? [] : wrap(r.r, 'reg', 8, dw);
       const hgt = Math.max(tLines.length * 13, dLines.length * 12.5 + ruleLines.length * 11) + 14;
       need(hgt + 2);
       rule(y); y += 9;
@@ -215,25 +213,57 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
     y += 8;
   }
 
-  // CTA card
-  need(150);
-  y += 16;
-  box(M, y, CW, 120, 14, { color: C.card, borderColor: C.line, borderWidth: 0.8 });
-  headline('Want us to fix it?', 'Book a free call.', M + 24, y + 44, 22, C.paper);
-  para('Matte Studio plans, makes and posts content for brands, with AI and our team. Send us the reel and we’ll show you what we’d change.', M + 24, y + 66, CW * 0.7, { size: 9.5, color: C.steel });
-  const cta = bookingUrl || siteUrl;
-  const ctaLabel = (bookingUrl ? bookingUrl : siteUrl).replace(/^https?:\/\//, '') + '   ·   ' + email;
-  text(ctaLabel, M + 24, y + 104, { f: 'mono', size: 8, color: C.paper });
-  link(M + 24, y + 94, width(ctaLabel, 'mono', 8), 14, cta);
-  y += 140;
 
   // sources
   need(90);
+  y += 14;
   text('BENCHMARK SOURCES', M, y, { f: 'mono', size: 7, color: C.steel, track: 0.06 });
   y += 12;
   Object.entries(SOURCES).forEach(([k, v]) => { need(12); text(`${k}  ${v}`, M, y, { size: 7.5, color: C.steel }); y += 11; });
   y += 4;
-  para('Checks marked as estimates (borders, sharpness, opening) are worked out from sampled frames. Checks you answered are your own answers. Instagram doesn’t publish exact thresholds, and no checklist can promise reach.', M, y, CW, { size: 7.5, color: C.steel, lh: 1.45 });
+  para('Borders, sharpness and the opening are estimated from frames sampled across the video. Instagram doesn’t publish exact thresholds, and no checklist can promise reach.', M, y, CW, { size: 7.5, color: C.steel, lh: 1.45 });
+
+
+  // ================= Self-check list (own page) =================
+  newPage();
+  headline('Check these', 'yourself.', M, y + 30, 30);
+  y += 48;
+  y += para('These can’t be seen in a video file, but Instagram weighs them too. Tick each one before you post.', M, y, CW * 0.85, { size: 10, color: C.steel });
+  y += 6;
+  for (const [key, name] of [['must', 'MUST-PASS'], ['rec', 'RECOMMENDED']]) {
+    need(36);
+    y += 10;
+    text(name, M, y, { f: 'mono', size: 8, color: C.paper, track: 0.06 });
+    y += 10;
+    for (const r of sum.self.filter((x) => x.g === key)) {
+      const tx = M + 24, tw = 176, dx = M + 206, dw = CW - 206;
+      const tLines = wrap(r.t, 'med', 10, tw);
+      const extra = hints[r.id] ? wrap(hints[r.id], 'reg', 8.5, dw) : [];
+      const rLines = wrap(r.r, 'reg', 8.5, dw);
+      const hgt = Math.max(tLines.length * 13, (rLines.length + extra.length) * 11) + 11;
+      need(hgt + 2);
+      rule(y); y += 9;
+      box(M, y, 11, 11, 2.5, { borderColor: C.steel, borderWidth: 0.8 });
+      tLines.forEach((ln, j) => text(ln, tx, y + 9 + j * 13, { f: 'med', size: 10, track: -0.01 }));
+      let yy = y + 9;
+      extra.forEach((ln) => { text(ln, dx, yy, { size: 8.5, color: C.soft }); yy += 11; });
+      rLines.forEach((ln) => { text(ln, dx, yy, { size: 8.5, color: C.steel }); yy += 11; });
+      y += hgt - 9 + 2;
+    }
+    y += 6;
+  }
+
+  // CTA card
+  need(104);
+  y += 4;
+  box(M, y, CW, 100, 14, { color: C.card, borderColor: C.line, borderWidth: 0.8 });
+  headline('Want us to fix it?', 'Book a free call.', M + 24, y + 36, 22, C.paper);
+  para('Matte Studio plans, makes and posts content for brands, with AI and our team. Send us the reel and we’ll show you what we’d change.', M + 24, y + 55, CW * 0.7, { size: 9.5, color: C.steel });
+  const cta = bookingUrl || siteUrl;
+  const ctaLabel = (bookingUrl ? bookingUrl : siteUrl).replace(/^https?:\/\//, '') + '   ·   ' + email;
+  text(ctaLabel, M + 24, y + 87, { f: 'mono', size: 8, color: C.paper });
+  link(M + 24, y + 77, width(ctaLabel, 'mono', 8), 14, cta);
+  y += 112;
 
   return pdf.save();
 }

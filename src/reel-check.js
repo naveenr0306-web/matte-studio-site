@@ -2,7 +2,7 @@
 // Reel readiness check. Runs entirely in the visitor's browser.
 // Benchmark: Instagram / Meta creator guidance and Adam Mosseri's statements, Dec 2026.
 // g: 'must' (eligibility for recommendations) | 'rec' (performance guidance)
-// k: 'auto' (measured from the file) | 'ask' (visitor answers) | 'caption'
+// k: 'auto' (measured from the file, scored) | 'self' (checklist in the report for the creator to confirm, not scored)
 // ---------------------------------------------------------------------------
 export const BENCHMARK_DATE = 'Dec 2026';
 
@@ -22,70 +22,49 @@ export const CHECKS = [
   { id: 'res', g: 'must', k: 'auto', t: 'Not low resolution', r: 'Low-resolution reels get less reach. 720p minimum, 1080p ideal.', src: 2 },
   { id: 'audio', g: 'must', k: 'auto', t: 'Has sound', r: 'Reels with no sound are shown to fewer people.', src: 1 },
   { id: 'borders', g: 'must', k: 'auto', t: 'No borders or black bars', r: 'Reels with borders get less reach. Fill the whole frame.', src: 2, h: 1 },
-  { id: 'original', g: 'must', k: 'ask', t: 'Original content', q: 'Did you film or make this yourself (or change it a lot)?', r: 'Reposts are swapped for the original, and accounts that mostly repost are left out of recommendations.', src: 6 },
-  { id: 'watermark', g: 'must', k: 'ask', t: 'No other app’s watermark', q: 'Is it free of TikTok, CapCut or other app logos?', r: 'Reels recycled from other apps, with their watermarks, get less reach.', src: 3 },
-  { id: 'text', g: 'must', k: 'ask', t: 'Not mostly text', q: 'Is it more than text on a still background?', r: 'Reels that are mostly text get less reach.', src: 2 },
-  { id: 'guidelines', g: 'must', k: 'ask', t: 'No misleading or baiting content', q: 'Is it free of clickbait, exaggeration and misleading claims?', r: 'Misleading or baiting content isn’t recommended.', src: 3 },
-  { id: 'account', g: 'must', k: 'ask', t: 'Account in good standing', q: 'Does Settings > Account Status show no issues?', r: 'Accounts with restrictions can’t be recommended.', src: 1 },
+  { id: 'original', g: 'must', k: 'self', t: 'Original content', r: 'Reposts are swapped for the original, and accounts that mostly repost are left out of recommendations.', src: 6 },
+  { id: 'watermark', g: 'must', k: 'self', t: 'No other app’s watermark', r: 'Reels recycled from other apps, with their watermarks, get less reach.', src: 3 },
+  { id: 'text', g: 'must', k: 'self', t: 'Not mostly text', r: 'Reels that are mostly text get less reach.', src: 2 },
+  { id: 'guidelines', g: 'must', k: 'self', t: 'No misleading or baiting content', r: 'Misleading or baiting content isn’t recommended.', src: 3 },
+  { id: 'account', g: 'must', k: 'self', t: 'Account in good standing', r: 'Accounts with restrictions can’t be recommended.', src: 1 },
 
   { id: 'ratio', g: 'rec', k: 'auto', t: 'Full 9:16 at 1080 × 1920', r: 'Full-screen 9:16 is the native Reels size.', src: 3 },
   { id: 'sharp', g: 'rec', k: 'auto', t: 'Footage looks sharp', r: 'Blurry footage holds attention less.', src: 3, h: 1 },
   { id: 'opening', g: 'rec', k: 'auto', t: 'Opening isn’t black or still', r: 'Be engaging from the first second.', src: 4, h: 1 },
   { id: 'silence', g: 'rec', k: 'auto', t: 'No long silences', r: 'Dead air costs watch time, the strongest ranking signal.', src: 5 },
   { id: 'length', g: 'rec', k: 'auto', t: 'Length fits the format', r: '3–15s for trends and one-liners, 15–60s for most formats, 1–3 min for stories and walkthroughs.', src: 4 },
-  { id: 'hook', g: 'rec', k: 'ask', t: 'Strong hook in the first 3 seconds', q: 'Does the first 3 seconds give a reason to keep watching?', r: 'A promise, question, reveal or on-screen line that stops the scroll.', src: 1 },
-  { id: 'captions', g: 'rec', k: 'ask', t: 'Captions turned on', q: 'Will you turn on captions?', r: 'Captions let the reel work with the sound off.', src: 4 },
-  { id: 'story', g: 'rec', k: 'ask', t: 'Clear story or payoff', q: 'Is there a clear payoff: a reveal, result, punchline or answer?', r: 'A beginning, middle and end, or a payoff people wait for.', src: 3 },
-  { id: 'safe', g: 'rec', k: 'ask', t: 'Text and faces clear of Instagram’s buttons', q: 'Is key text clear of the bottom fifth and right edge?', r: 'Instagram’s caption and buttons cover the bottom and right side.', src: 3 },
-  { id: 'send', g: 'rec', k: 'ask', t: 'Worth sending to a friend', q: 'Would someone send this to a friend?', r: 'Sends are one of the strongest signals for reaching new people.', src: 5 },
-  { id: 'cover', g: 'rec', k: 'ask', t: 'Cover photo chosen', q: 'Have you picked a cover?', r: 'Add a cover before you share.', src: 3 },
-  { id: 'distribute', g: 'rec', k: 'ask', t: 'Shared to Stories or run as a Trial Reel', q: 'Will you share it to Stories or test it as a Trial Reel?', r: 'Stories put it in front of followers; Trial Reels test it with new people first.', src: 3 },
-  { id: 'hashtags', g: 'rec', k: 'caption', t: '1–2 relevant hashtags', r: '#explorepage and #reels don’t help you get featured.', src: 3 },
-  { id: 'bait', g: 'rec', k: 'caption', t: 'No engagement bait in the caption', r: 'No “tag 3 friends”, “comment YES” or “like if…”.', src: 3 },
+  { id: 'hook', g: 'rec', k: 'self', t: 'Strong hook in the first 3 seconds', r: 'A promise, question, reveal or on-screen line that stops the scroll.', src: 1 },
+  { id: 'captions', g: 'rec', k: 'self', t: 'Captions turned on', r: 'Captions let the reel work with the sound off.', src: 4 },
+  { id: 'story', g: 'rec', k: 'self', t: 'Clear story or payoff', r: 'A beginning, middle and end, or a payoff people wait for.', src: 3 },
+  { id: 'safe', g: 'rec', k: 'self', t: 'Text and faces clear of Instagram’s buttons', r: 'Instagram’s caption and buttons cover the bottom and right side.', src: 3 },
+  { id: 'send', g: 'rec', k: 'self', t: 'Worth sending to a friend', r: 'Sends are one of the strongest signals for reaching new people.', src: 5 },
+  { id: 'cover', g: 'rec', k: 'self', t: 'Cover photo chosen', r: 'Add a cover before you share.', src: 3 },
+  { id: 'distribute', g: 'rec', k: 'self', t: 'Shared to Stories or run as a Trial Reel', r: 'Stories put it in front of followers; Trial Reels test it with new people first.', src: 3 },
+  { id: 'hashtags', g: 'rec', k: 'self', t: '1–2 relevant hashtags, no generic tags', r: '#explorepage and #reels don’t help you get featured.', src: 3 },
+  { id: 'bait', g: 'rec', k: 'self', t: 'No engagement bait in the caption', r: 'No “tag 3 friends”, “comment YES” or “like if…”.', src: 3 },
 ];
 
-export const LABEL = { pass: 'Pass', fail: 'Fix', warn: 'Improve', todo: 'Not answered', wait: 'Waiting' };
+export const LABEL = { pass: 'Pass', fail: 'Fix', warn: 'Improve', todo: 'Not checked' };
 
 // ---------- state helpers ----------
-export function statusOf(c, R, A) {
-  if (c.k === 'ask') {
-    const a = A[c.id];
-    if (a === 'yes') return { s: 'pass', d: '' };
-    if (a === 'no') return { s: c.g === 'must' ? 'fail' : 'warn', d: c.g === 'must' ? 'Fix this before posting.' : 'Worth improving.' };
-    return { s: 'todo', d: '' };
-  }
-  return R[c.id] || { s: c.k === 'caption' ? 'todo' : 'wait', d: c.k === 'caption' ? 'No caption added.' : '' };
+export function statusOf(c, R) {
+  return R[c.id] || { s: 'todo', d: 'Couldn’t be checked from the file.' };
 }
 
-export function summarise(R, A) {
-  const rows = CHECKS.map((c) => ({ ...c, ...statusOf(c, R, A) }));
+// Verdict comes only from what we measured in the file.
+export function summarise(R) {
+  const rows = CHECKS.filter((c) => c.k === 'auto').map((c) => ({ ...c, ...statusOf(c, R) }));
+  const self = CHECKS.filter((c) => c.k === 'self');
   const must = rows.filter((x) => x.g === 'must'), rec = rows.filter((x) => x.g === 'rec');
   const mPass = must.filter((x) => x.s === 'pass').length;
   const mFail = must.filter((x) => x.s === 'fail').length;
   const mOpen = must.length - mPass - mFail;
   const rPts = rec.reduce((a, x) => a + (x.s === 'pass' ? 1 : x.s === 'warn' ? 0.5 : 0), 0);
-  let v = 'ready', title = 'Ready to post', line = 'Passes every must-pass check and most of the recommended guidance.';
+  let v = 'ready', title = 'Ready to post', line = 'It passes every must-pass check we can measure. Tick off the checklist on page 3, then post it.';
   if (mFail) { v = 'blocked'; title = 'Not ready yet'; line = `${mFail} must-pass check${mFail > 1 ? 's' : ''} failed. Fix ${mFail > 1 ? 'these' : 'this'} first, or the reel won’t be shown to people who don’t follow you.`; }
-  else if (mOpen) { v = 'almost'; title = 'Almost ready'; line = `${mOpen} must-pass check${mOpen > 1 ? 's' : ''} still need${mOpen > 1 ? '' : 's'} an answer.`; }
-  else if (rPts / rec.length < 0.8) { v = 'ok'; title = 'Ready, could do better'; line = 'It can be recommended. The recommended fixes below will help it travel further.'; }
-  return { rows, must, rec, mPass, mFail, mOpen, rPts, v, title, line };
-}
-
-// ---------- caption ----------
-const GENERIC = new Set(['explorepage', 'explore', 'reels', 'reel', 'reelsinstagram', 'fyp', 'foryou', 'foryoupage', 'viral', 'trending', 'instagood', 'instareels', 'reelsvideo']);
-const BAIT = /(like if|double tap if|comment (yes|below if)|type ["']?yes|tag (3|three|two|2|a friend|your (friends?|bestie))|share (this )?(if|with \d)|follow for follow|f4f|l4l)/i;
-export function checkCaption(text, R) {
-  const v = (text || '').trim();
-  if (!v) { delete R.hashtags; delete R.bait; return; }
-  const tags = (v.match(/#[\p{L}\p{N}_]+/gu) || []).map((x) => x.slice(1).toLowerCase());
-  const gen = tags.filter((x) => GENERIC.has(x));
-  let s = 'pass', d = `${tags.length} hashtag${tags.length === 1 ? '' : 's'}.`;
-  if (!tags.length) { s = 'warn'; d = 'No hashtags. Add 1–2 relevant ones.'; }
-  else if (gen.length) { s = 'warn'; d = `Remove generic tags: ${gen.map((x) => '#' + x).join(', ')}.`; }
-  else if (tags.length > 3) { s = 'warn'; d = `${tags.length} hashtags. 1–2 relevant ones is enough.`; }
-  R.hashtags = { s, d };
-  const m = v.match(BAIT);
-  R.bait = m ? { s: 'warn', d: `Reads as bait: “${m[0]}”.` } : { s: 'pass', d: 'No bait phrases found.' };
+  else if (mOpen) { v = 'almost'; title = 'Almost ready'; line = `We couldn’t check ${mOpen} must-pass item${mOpen > 1 ? 's' : ''} from the file. Check ${mOpen > 1 ? 'them' : 'it'} yourself before posting.`; }
+  else if (rPts / rec.length < 0.8) { v = 'ok'; title = 'Ready, could do better'; line = 'It can be recommended. The fixes below will help it travel further.'; }
+  return { rows, self, must, rec, mPass, mFail, mOpen, rPts, v, title, line };
 }
 
 // ---------- video analysis ----------
