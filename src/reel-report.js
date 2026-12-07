@@ -1,4 +1,4 @@
-// Branded PDF report for the reel check (Matte Studio brand book v1.1, light document version).
+// Branded PDF report for the reel check (Matte Studio brand book v1.1, primary dark version).
 // Ink #08090A · Paper #F7F8F8 · Steel #8A8F98 · Graphite #23252A · Ember #FF5A1F (once).
 // Inter for text, Instrument Serif Italic for one accent per headline, Geist Mono for labels.
 import { PDFDocument, rgb, setCharacterSpacing, PDFName, PDFString } from 'pdf-lib';
@@ -7,13 +7,15 @@ import logoHtml from './logo-paths.html?raw';
 import { SOURCES, BENCHMARK_DATE, fmtT } from './reel-check.js';
 
 const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-const C = { ink: hex('#08090A'), paper: hex('#F7F8F8'), steel: hex('#8A8F98'), graphite: hex('#23252A'), ember: hex('#FF5A1F'), line: hex('#DCDEE1'), soft: hex('#5C6068') };
+const C = { ink: hex('#08090A'), paper: hex('#F7F8F8'), steel: hex('#8A8F98'), graphite: hex('#23252A'), ember: hex('#FF5A1F'),
+  // dark theme roles (site tokens): page, card, lines, meter track, secondary text
+  bg: hex('#08090A'), card: hex('#0F1011'), line: hex('#23252A'), track: hex('#2E3036'), soft: hex('#D0D6E0') };
 const W = 595.28, H = 841.89, M = 48, CW = W - M * 2;
 
-const wordmark = (() => {
-  const sym = logoHtml.match(/<symbol id="wordmark"[\s\S]*?<\/symbol>/)?.[0] || '';
-  return [...sym.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
-})();
+// The same lockup the live site's header uses: symbol "mark" (644×460) + "wordmark" (133×18),
+// placed as in the site's #lockup symbol (viewBox 0 0 172 22).
+const paths = (id) => [...(logoHtml.match(new RegExp(`<symbol id="${id}"[\\s\\S]*?<\\/symbol>`))?.[0] || '').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+const LOGO = { mark: paths('mark'), wordmark: paths('wordmark') };
 
 const fontCache = {};
 async function loadFont(name) {
@@ -41,7 +43,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   let page, y, pageNo = 0;
   const T = (yTop) => H - yTop;
   const width = (s, f, size, track = 0) => F[f].widthOfTextAtSize(s, size) + s.length * size * track;
-  function text(s, x, yTop, { f = 'reg', size = 10, color = C.ink, track = 0 } = {}) {
+  function text(s, x, yTop, { f = 'reg', size = 10, color = C.paper, track = 0 } = {}) {
     s = safe(s, f);
     if (track) page.pushOperators(setCharacterSpacing(size * track));
     page.drawText(s, { x, y: T(yTop), font: F[f], size, color });
@@ -58,7 +60,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
     lines.forEach((ln, i) => text(ln, x, yTop + i * size * lh, o)); return lines.length * size * lh;
   }
   // Inter Medium line with one Instrument Serif Italic phrase at 1.12x, same colour.
-  function headline(plain, accent, x, yTop, size, color = C.ink) {
+  function headline(plain, accent, x, yTop, size, color = C.paper) {
     const a = text(plain, x, yTop, { f: 'med', size, color, track: -0.035 });
     text(accent, x + a + size * 0.22, yTop, { f: 'ser', size: size * 1.12, color, track: -0.01 });
   }
@@ -72,9 +74,11 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   }
   function newPage() {
     page = pdf.addPage([W, H]); pageNo++;
-    page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.paper });
+    page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.bg });
     // logo top-left, label top-right in mono
-    const s = 13 / 18; wordmark.forEach((d) => page.drawSvgPath(d, { x: M, y: T(M), scale: s, color: C.ink }));
+    const s = 16 / 22; // lockup 16 pt tall
+    LOGO.mark.forEach((d) => page.drawSvgPath(d, { x: M, y: T(M - 1), scale: s * (30.8 / 644), color: C.paper }));
+    LOGO.wordmark.forEach((d) => page.drawSvgPath(d, { x: M + 39 * s, y: T(M - 1 + 2 * s), scale: s, color: C.paper }));
     const lab = `REEL CHECK  ·  ${dateStr.toUpperCase()}`;
     text(lab, W - M - width(safe(lab, 'mono'), 'mono', 7.5, 0.04), M + 10, { f: 'mono', size: 7.5, color: C.steel, track: 0.04 });
     // page number bottom-left with a short line; site bottom-right
@@ -93,7 +97,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   headline('Your reel,', 'checked.', M, y + 34, 40);
   y += 58;
   const who = [lead.name, lead.instagram ? '@' + String(lead.instagram).replace(/^@/, '') : ''].filter(Boolean).join(' · ');
-  y += para(`Checked against Instagram’s own guidance for Reels (${BENCHMARK_DATE}).${who ? ' Prepared for ' + who + '.' : ''}`, M, y, CW * 0.8, { size: 11, color: C.soft, lh: 1.5 });
+  y += para(`Checked against Instagram’s own guidance for Reels (${BENCHMARK_DATE}).${who ? ' Prepared for ' + who + '.' : ''}`, M, y, CW * 0.8, { size: 11, color: C.steel, lh: 1.5 });
   y += 18;
 
   // meta row
@@ -116,7 +120,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
 
   // verdict card (Ink)
   const vh = 160;
-  box(M, y, CW, vh, 14, { color: C.ink });
+  box(M, y, CW, vh, 14, { color: C.card, borderColor: C.line, borderWidth: 0.8 });
   text('VERDICT', M + 24, y + 30, { f: 'mono', size: 7.5, color: C.steel, track: 0.06 });
   const words = sum.title.split(' '); const last = words.pop();
   headline(words.join(' '), last + '.', M + 24, y + 68, 30, C.paper);
@@ -126,7 +130,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
     text(label, x, yy, { f: 'mono', size: 7.5, color: C.steel, track: 0.04 });
     const v = `${+val.toFixed(1)} / ${max}`;
     text(v, x + w - width(v, 'med', 10), yy + 1, { f: 'med', size: 10, color: C.paper });
-    box(x, yy + 9, w, 5, 2.5, { color: C.graphite });
+    box(x, yy + 9, w, 5, 2.5, { color: C.track });
     if (val > 0) box(x, yy + 9, Math.max(5, (w * val) / max), 5, 2.5, { color: fill });
   };
   const mw = (CW - 48 - 24) / 2;
@@ -157,13 +161,13 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   need(60);
   headline(fixes.length ? 'What to' : 'Nothing to', fixes.length ? 'fix first.' : 'fix.', M, y + 20, 22);
   y += 40;
-  if (!fixes.length) { y += para('Every check you answered passed. Post it, then watch how many people send it on.', M, y, CW, { size: 10.5, color: C.soft }); }
+  if (!fixes.length) { y += para('Every check you answered passed. Post it, then watch how many people send it on.', M, y, CW, { size: 10.5, color: C.steel }); }
   for (const [i, r] of fixes.entries()) {
     const body = wrap(r.d || r.r, 'reg', 10, CW - 40);
     if (y + 22 + body.length * 15 > H - 64) break;
     text(String(i + 1).padStart(2, '0'), M, y, { f: 'mono', size: 8, color: C.steel });
     text(r.t, M + 40, y, { f: 'med', size: 11.5, track: -0.01 });
-    body.forEach((ln, j) => text(ln, M + 40, y + 17 + j * 15, { size: 10, color: C.soft }));
+    body.forEach((ln, j) => text(ln, M + 40, y + 17 + j * 15, { size: 10, color: C.steel }));
     y += 22 + body.length * 15 + 10;
   }
 
@@ -171,19 +175,19 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   newPage();
   headline('Every check,', 'line by line.', M, y + 30, 30);
   y += 52;
-  y += para('Must-pass checks decide whether Instagram can show your reel to people who don’t follow you. Recommended checks decide how far it travels. “Not answered” means a question you skipped.', M, y, CW * 0.85, { size: 10, color: C.soft });
+  y += para('Must-pass checks decide whether Instagram can show your reel to people who don’t follow you. Recommended checks decide how far it travels. “Not answered” means a question you skipped.', M, y, CW * 0.85, { size: 10, color: C.steel });
   y += 14;
   const pill = (s, x, yTop) => {
     const lab = { pass: 'PASS', fail: 'FIX', warn: 'IMPROVE', todo: 'NOT ANSWERED', wait: '—' }[s];
     const w = width(lab, 'mono', 6.5, 0.06) + 14;
-    const st = s === 'fail' ? { color: C.ink } : { borderColor: s === 'warn' ? C.ink : C.steel, borderWidth: 0.7 };
+    const st = s === 'fail' ? { color: C.paper } : { borderColor: s === 'warn' ? C.paper : C.steel, borderWidth: 0.7 };
     box(x, yTop, w, 15, 7.5, st);
-    text(lab, x + 7, yTop + 10.2, { f: 'mono', size: 6.5, track: 0.06, color: s === 'fail' ? C.paper : s === 'warn' ? C.ink : C.steel });
+    text(lab, x + 7, yTop + 10.2, { f: 'mono', size: 6.5, track: 0.06, color: s === 'fail' ? C.ink : s === 'warn' ? C.paper : C.steel });
   };
   for (const [key, name, note] of [['must', 'MUST-PASS', 'Eligibility'], ['rec', 'RECOMMENDED', 'Performance']]) {
     need(40);
     y += 10;
-    text(name, M, y, { f: 'mono', size: 8, color: C.ink, track: 0.06 });
+    text(name, M, y, { f: 'mono', size: 8, color: C.paper, track: 0.06 });
     text(note, M + width(name, 'mono', 8, 0.06) + 10, y, { size: 9, color: C.steel });
     y += 10;
     for (const r of sum.rows.filter((x) => x.g === key)) {
@@ -200,7 +204,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
       pill(r.s, M, y - 1);
       tLines.forEach((ln, j) => text(ln, tx, y + 9 + j * 13, { f: 'med', size: 10, track: -0.01 }));
       let yy = y + 9;
-      dLines.forEach((ln) => { text(ln, dx, yy, { size: 9, color: C.ink }); yy += 12.5; });
+      dLines.forEach((ln) => { text(ln, dx, yy, { size: 9, color: C.soft }); yy += 12.5; });
       ruleLines.forEach((ln) => { text(ln, dx, yy, { size: 8, color: C.steel }); yy += 11; });
       y += hgt - 9 + 2;
     }
@@ -210,7 +214,7 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   // CTA card
   need(150);
   y += 16;
-  box(M, y, CW, 120, 14, { color: C.ink });
+  box(M, y, CW, 120, 14, { color: C.card, borderColor: C.line, borderWidth: 0.8 });
   headline('Want us to fix it?', 'Book a free call.', M + 24, y + 44, 22, C.paper);
   para('Matte Studio plans, makes and posts content for brands, with AI and our team. Send us the reel and we’ll show you what we’d change.', M + 24, y + 66, CW * 0.7, { size: 9.5, color: C.steel });
   const cta = bookingUrl || siteUrl;
