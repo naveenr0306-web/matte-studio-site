@@ -10,6 +10,7 @@ import { SOURCES, BENCHMARK_DATE, fmtT } from './reel-check.js';
 const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
 const C = { ink: hex('#08090A'), paper: hex('#F7F8F8'), steel: hex('#8A8F98'), graphite: hex('#23252A'), ember: hex('#FF5A1F'),
   // dark theme roles (site tokens): page, card, lines, meter track, secondary text
+  status: { pass: hex('#3DD68C'), warn: hex('#F5C451'), fail: hex('#FF4D4D') },
   bg: hex('#08090A'), card: hex('#0F1011'), line: hex('#23252A'), track: hex('#2E3036'), soft: hex('#D0D6E0') };
 const W = 595.28, H = 841.89, M = 48, CW = W - M * 2;
 
@@ -182,9 +183,10 @@ export async function buildReportPdf({ sum, meta, frames = [], lead = {}, bookin
   const pill = (s, x, yTop) => {
     const lab = { pass: 'PASS', fail: 'FIX', warn: 'IMPROVE', todo: 'NOT ANSWERED', wait: '—' }[s];
     const w = width(lab, 'mono', 6.5, 0.06) + 14;
-    const st = s === 'fail' ? { color: C.paper } : { borderColor: s === 'warn' ? C.paper : C.steel, borderWidth: 0.7 };
+    const tone = C.status[s] || C.steel; // pass green, improve yellow, fix red; not answered stays steel
+    const st = { borderColor: tone, borderWidth: s === 'todo' || s === 'wait' ? 0.7 : 0.9 };
     box(x, yTop, w, 15, 7.5, st);
-    text(lab, x + 7, yTop + 10.2, { f: 'mono', size: 6.5, track: 0.06, color: s === 'fail' ? C.ink : s === 'warn' ? C.paper : C.steel });
+    text(lab, x + 7, yTop + 10.2, { f: 'mono', size: 6.5, track: 0.06, color: tone });
   };
   for (const [key, name, note] of [['must', 'MUST-PASS', 'Eligibility'], ['rec', 'RECOMMENDED', 'Performance']]) {
     need(40);

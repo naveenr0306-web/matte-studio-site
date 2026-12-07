@@ -355,8 +355,9 @@ svg { width: 1em; height: 1em; flex: none; }
 .rc__list li b { font-weight: 500; display: block; }
 .rc__list li small { display: block; color: var(--t3); font-size: 13px; line-height: 1.5; margin-top: 2px; }
 .rc__st { align-self: start; justify-self: start; font: 400 10px/1.4 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--t3); white-space: nowrap; }
-.rc__st--fail { background: var(--t1); border-color: var(--t1); color: var(--ink); }
-.rc__st--warn { border-color: var(--t2); color: var(--t1); }
+.rc__st--pass { border-color: #3DD68C; color: #3DD68C; }
+.rc__st--warn { border-color: #F5C451; color: #F5C451; }
+.rc__st--fail { border-color: #FF4D4D; color: #FF4D4D; }
 .rc__st--todo, .rc__st--wait { border-style: dashed; color: var(--t4); }
 .rc__qs { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .rc__qs legend { padding: 0; margin-bottom: 4px; }
