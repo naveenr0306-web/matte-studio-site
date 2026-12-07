@@ -9,6 +9,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { CONFIG } from './config.js';
+import { setupReelCheck } from './reel-ui.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -432,7 +433,6 @@ function setError(input, msg) {
   $('.field__err', field).textContent = msg || '';
   input.setAttribute('aria-invalid', msg ? 'true' : 'false');
 }
-const MAX_MB = 25;
 const check = (input) => validators[input.name]?.(input.value.trim(), input) || '';
 const validators = {
   email: (v) => (!v ? 'Please add your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'That email doesn’t look right.'),
@@ -440,7 +440,6 @@ const validators = {
     const f = input.files?.[0];
     if (!f) return 'Please upload your reel.';
     if (!/^video\//.test(f.type) && !/\.(mp4|mov|webm)$/i.test(f.name)) return 'Please upload a video file (MP4 or MOV).';
-    if (f.size > MAX_MB * 1024 * 1024) return `That file is ${(f.size / 1048576).toFixed(0)} MB. Please keep it under ${MAX_MB} MB.`;
     return '';
   },
   name: (v) => (v.trim().length < 2 ? 'Please add your name.' : ''),
@@ -537,6 +536,7 @@ faq();
 setupMedia();
 setupDrop();
 setupForms();
+setupReelCheck({ CONFIG, setError, toast, isPreview, onLayout: () => ScrollTrigger.refresh() });
 window.addEventListener('load', () => { window.scrollTo(0, 0); lenis?.scrollTo(0, { immediate: true }); ScrollTrigger.refresh(); });
 // Always open (and refresh) at the top, on the hero
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

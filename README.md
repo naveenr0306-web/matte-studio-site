@@ -34,7 +34,7 @@ The prices are placeholders, `[00,000]`. Put plain numbers in `data-monthly` (fo
 ## Forms
 
 The forms post to `/api/review` and `/api/contact`. These are handled by `worker/index.js` (and by `functions/api/` if you use Pages instead):
-- `review.js` — free reel review
+- `review.js` — free reel check. The visitor's browser checks the reel against Instagram's guidance (`src/reel-check.js`), builds the branded PDF (`src/reel-report.js`, fonts in `public/fonts/`) and posts it here. The endpoint emails the PDF to the visitor and sends `TO_EMAIL` a copy with their details, the PDF and the reel (if under 25 MB). Limits: 6 reports an hour per IP, 3 a day per email address (stored in the `BUILD` KV namespace).
 - `contact.js` — book a call
 
 Emails are sent through [Resend](https://resend.com). Add these variables in Cloudflare → your Worker → Settings → Variables and Secrets:
