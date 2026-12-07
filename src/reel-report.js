@@ -4,6 +4,7 @@
 import { PDFDocument, rgb, setCharacterSpacing, PDFName, PDFString } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import logoHtml from './logo-paths.html?raw';
+import markSvg from './brand/isometric-m.svg?raw';
 import { SOURCES, BENCHMARK_DATE, fmtT } from './reel-check.js';
 
 const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
@@ -12,10 +13,11 @@ const C = { ink: hex('#08090A'), paper: hex('#F7F8F8'), steel: hex('#8A8F98'), g
   bg: hex('#08090A'), card: hex('#0F1011'), line: hex('#23252A'), track: hex('#2E3036'), soft: hex('#D0D6E0') };
 const W = 595.28, H = 841.89, M = 48, CW = W - M * 2;
 
-// The same lockup the live site's header uses: symbol "mark" (644×460) + "wordmark" (133×18),
+// Lockup laid out as the live site's header: symbol (644×460) + "wordmark" (133×18),
 // placed as in the site's #lockup symbol (viewBox 0 0 172 22).
 const paths = (id) => [...(logoHtml.match(new RegExp(`<symbol id="${id}"[\\s\\S]*?<\\/symbol>`))?.[0] || '').matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
-const LOGO = { mark: paths('mark'), wordmark: paths('wordmark') };
+// Symbol: the isometric M supplied by the studio (same 644×460 box as the site's #mark).
+const LOGO = { mark: [...markSvg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]), wordmark: paths('wordmark') };
 
 const fontCache = {};
 async function loadFont(name) {
